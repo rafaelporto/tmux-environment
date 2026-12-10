@@ -58,6 +58,7 @@ prefix + I
 | `prefix + D` | Split pane side by side, new (right) pane at 1/3 width |
 | `prefix + Ctrl-s` | Save session (tmux-resurrect) |
 | `prefix + Ctrl-r` | Restore session (tmux-resurrect) |
+| `prefix + a` | Jump to the next Claude Code agent waiting for you (`?`), else the next finished one (`✓`) |
 
 ## Plugins
 
@@ -110,3 +111,42 @@ echo 'set -g @tty_ascii on' >> ~/.config/tmux/local.conf
 Then reload with `prefix + r`. Machines without `local.conf` (or with the option off) are unaffected.
 
 > Covers the manual themes (`tokyonight_*`), which write the glyphs straight into the formats. Plugin-based themes (catppuccin, dracula, rose-pine) keep their glyphs in plugin options expanded at render time, which the script does not reach.
+
+## Claude Code status
+
+Each window name shows what the [Claude Code](https://claude.com/claude-code) agent running in it is doing:
+
+| Icon | Meaning |
+|------|---------|
+| `⚙` | working |
+| `?` | waiting for you (permission or question) |
+| `✓` | finished — clears when you focus the agent's pane |
+
+When an agent finishes or starts waiting and you are not looking at it, a desktop notification is sent through kitty (it also reaches your local kitty over SSH). `prefix + a` jumps straight to it. Works on macOS and Linux (Ubuntu, Raspberry Pi OS); the indicator works in any terminal, the default notification needs kitty.
+
+Pieces: `claude.tmux` (indicator, notification channel, hooks, binding), `scripts/claude-status.sh` (logic), `claude/hooks.json` (Claude Code hooks). Themes show the indicator by placing `#{E:@claude_indicator}` after the window name — all bundled themes do, except Dracula and Rose Pine (their plugins rebuild the window format). Details in [CLAUDE.md](CLAUDE.md#claude-code-status).
+
+### Setup on another machine
+
+> These files reference `~/.config/tmux`, so clone the repo there (not to an arbitrary folder) and point the symlinks at it.
+
+1. Clone, init submodules and create the symlinks as in [Setup](#setup), using `~/.config/tmux` as the folder.
+2. Dependencies:
+   ```bash
+   tmux -V                      # >= 3.0
+   brew install jq              # macOS (optional, recommended)
+   sudo apt install jq          # Ubuntu / Raspberry Pi OS (optional, recommended)
+   locale                       # must be UTF-8; on the Pi: sudo dpkg-reconfigure locales
+   ```
+3. Check the script is executable (git keeps the bit): `ls -l ~/.config/tmux/scripts/claude-status.sh`.
+4. Merge the Claude Code hooks into `~/.claude/settings.json` (per machine, not versioned):
+   ```bash
+   cp ~/.claude/settings.json ~/.claude/settings.json.bak
+   jq -s '.[0] * .[1]' ~/.claude/settings.json ~/.config/tmux/claude/hooks.json > /tmp/claude-settings.json \
+     && mv /tmp/claude-settings.json ~/.claude/settings.json
+   ```
+   No `~/.claude/settings.json` yet: `mkdir -p ~/.claude && cp ~/.config/tmux/claude/hooks.json ~/.claude/settings.json`.
+   `*` replaces arrays: if the machine already has hooks for the same events, merge those lists by hand.
+5. Reload tmux (`prefix + r`, or `tmux kill-server && tmux`) and restart running `claude` sessions.
+6. Optional: change the notification channel in `claude.tmux` — `set -g @claude_notify 'system'` (macOS `osascript`; Linux `notify-send`, needs `sudo apt install libnotify-bin`) or `'none'`. Outside tmux: `export CLAUDE_NOTIFY=system|none`.
+7. Verify: `bash ~/.config/tmux/scripts/claude-status.test.sh`, run `/hooks` inside Claude Code, then send a prompt in a background window and watch `⚙` → `✓`.

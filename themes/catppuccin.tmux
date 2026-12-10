@@ -10,8 +10,13 @@ set -g @catppuccin_flavor 'latte'
 
 # Window styling
 set -g @catppuccin_window_status_style 'rounded'
-set -g @catppuccin_window_text "#{window_name}"
-set -g @catppuccin_window_current_text "#{window_name}"
+set -g @catppuccin_window_text "#{window_name}#{E:@claude_indicator}"
+set -g @catppuccin_window_current_text "#{window_name}#{E:@claude_indicator}"
+
+# Cores do indicador do Claude Code (claude.tmux)
+set -g @claude_color_working "#{@thm_yellow}"
+set -g @claude_color_waiting "#{@thm_red}"
+set -g @claude_color_done "#{@thm_green}"
 
 # Status position
 set -g status-position top

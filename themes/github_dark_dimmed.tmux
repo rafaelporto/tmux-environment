@@ -33,9 +33,14 @@ if-shell '[ "$(tmux show-option -gqv "clock-mode-style")" == "24" ]' {
 setw -g window-status-activity-style "underscore,fg=#768390,bg=#22272e"
 setw -g window-status-separator ""
 setw -g window-status-style "NONE,fg=#768390,bg=#22272e"
-setw -g window-status-format "#[fg=#22272e,bg=#2d333b,nobold,nounderscore,noitalics]#[fg=#768390,bg=#2d333b] #I  #W #[fg=#2d333b,bg=#22272e,nobold,nounderscore,noitalics]"
-setw -g window-status-current-format "#[fg=#22272e,bg=#2d333b,nobold,nounderscore,noitalics]#[fg=#539bf5,bg=#2d333b,bold] #I  #W#{?window_flags, #F,} #[fg=#2d333b,bg=#22272e,nobold,nounderscore,noitalics]"
+setw -g window-status-format "#[fg=#22272e,bg=#2d333b,nobold,nounderscore,noitalics]#[fg=#768390,bg=#2d333b] #I  #W#{E:@claude_indicator}#[fg=#768390] #[fg=#2d333b,bg=#22272e,nobold,nounderscore,noitalics]"
+setw -g window-status-current-format "#[fg=#22272e,bg=#2d333b,nobold,nounderscore,noitalics]#[fg=#539bf5,bg=#2d333b,bold] #I  #W#{E:@claude_indicator}#[fg=#539bf5]#{?window_flags, #F,} #[fg=#2d333b,bg=#22272e,nobold,nounderscore,noitalics]"
 
 # tmux-plugins/tmux-prefix-highlight support
 set -g @prefix_highlight_output_prefix "#[fg=#c69026]#[bg=#22272e]#[fg=#22272e]#[bg=#c69026]"
 set -g @prefix_highlight_output_suffix ""
+
+# Cores do indicador do Claude Code (claude.tmux)
+set -g @claude_color_working "#c69026"
+set -g @claude_color_waiting "#e5534b"
+set -g @claude_color_done "#57ab5a"

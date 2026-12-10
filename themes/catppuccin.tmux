@@ -6,6 +6,7 @@ set -g @plugin 'catppuccin/tmux#v2.1.3'
 
 # Flavour
 set -g @catppuccin_flavor 'latte'
+# set -g @catppuccin_flavor 'macchiato'
 
 # Window styling
 set -g @catppuccin_window_status_style 'rounded'
